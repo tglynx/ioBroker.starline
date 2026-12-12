@@ -1,0 +1,453 @@
+[
+  {
+    "source": "alias",
+    "key": "alias",
+    "type": "string"
+  },
+  {
+    "source": "type",
+    "key": "type",
+    "type": "number"
+  },
+  {
+    "source": "telephone",
+    "key": "telephone",
+    "type": "string"
+  },
+  {
+    "source": "status",
+    "key": "status",
+    "type": "number"
+  },
+  {
+    "source": "sn",
+    "key": "sn",
+    "type": "string"
+  },
+  {
+    "source": "typename",
+    "key": "typename",
+    "type": "string"
+  },
+  {
+    "source": "device_id",
+    "key": "device_id",
+    "type": "string"
+  },
+  {
+    "source": "activity_ts",
+    "key": "activity_ts",
+    "type": "number",
+    "scale": 1000,
+    "unit": "ms",
+    "role": "value.time"
+  },
+  {
+    "source": "firmware_version",
+    "key": "firmware_version",
+    "type": "string"
+  },
+  {
+    "source": "position.x",
+    "key": "position.longitude",
+    "type": "number",
+    "unit": "°",
+    "role": "value.gps.longitude"
+  },
+  {
+    "source": "position.y",
+    "key": "position.latitude",
+    "type": "number",
+    "unit": "°",
+    "role": "value.gps.latitude"
+  },
+  {
+    "source": "position.ts",
+    "key": "position.ts",
+    "type": "number",
+    "scale": 1000,
+    "unit": "ms",
+    "role": "value.time"
+  },
+  {
+    "source": "position.s",
+    "key": "position.s",
+    "type": "number",
+    "unit": "km/h",
+    "role": "value.speed"
+  },
+  {
+    "source": "position.dir",
+    "key": "position.dir",
+    "type": "number"
+  },
+  {
+    "source": "position.sat_qty",
+    "key": "position.sat_qty",
+    "type": "number"
+  },
+  {
+    "source": "position.r",
+    "key": "position.r",
+    "type": "number"
+  },
+  {
+    "source": "position.rpm",
+    "key": "position.rpm",
+    "type": "number"
+  },
+  {
+    "source": "position.is_move",
+    "key": "position.is_move",
+    "type": "number"
+  },
+  {
+    "source": "common.gsm_lvl",
+    "key": "common.gsm_lvl",
+    "type": "number"
+  },
+  {
+    "source": "common.gps_lvl",
+    "key": "common.gps_lvl",
+    "type": "number"
+  },
+  {
+    "source": "common.ctemp",
+    "key": "common.ctemp",
+    "type": "number",
+    "unit": "°C",
+    "role": "value.temperature"
+  },
+  {
+    "source": "common.etemp",
+    "key": "common.etemp",
+    "type": "number",
+    "unit": "°C",
+    "role": "value.temperature"
+  },
+  {
+    "source": "common.mayak_temp",
+    "key": "common.mayak_temp",
+    "type": "number",
+    "unit": "°C",
+    "role": "value.temperature"
+  },
+  {
+    "source": "common.battery",
+    "key": "common.battery",
+    "type": "number"
+  },
+  {
+    "source": "common.battery_type",
+    "key": "common.battery_type",
+    "type": "string"
+  },
+  {
+    "source": "common.ts",
+    "key": "common.ts",
+    "type": "number",
+    "scale": 1000,
+    "unit": "ms",
+    "role": "value.time"
+  },
+  {
+    "source": "common.heater_liquid_temp",
+    "key": "common.heater_liquid_temp",
+    "type": "number",
+    "unit": "°C",
+    "role": "value.temperature"
+  },
+  {
+    "source": "common.heater_air_temp",
+    "key": "common.heater_air_temp",
+    "type": "number",
+    "unit": "°C",
+    "role": "value.temperature"
+  },
+  {
+    "source": "common.motohours_reset_ts",
+    "key": "common.motohours_reset_ts",
+    "type": "number",
+    "scale": 1000,
+    "unit": "ms",
+    "role": "value.time"
+  },
+  {
+    "source": "obd.fuel_litres",
+    "key": "obd.fuel_litres",
+    "type": "number",
+    "unit": "l",
+    "role": "value.fuel"
+  },
+  {
+    "source": "obd.fuel_percent",
+    "key": "obd.fuel_percent",
+    "type": "number",
+    "unit": "%",
+    "role": "value"
+  },
+  {
+    "source": "obd.mileage",
+    "key": "obd.mileage",
+    "type": "number",
+    "unit": "km",
+    "role": "value.distance"
+  },
+  {
+    "source": "obd.ts",
+    "key": "obd.ts",
+    "type": "number",
+    "scale": 1000,
+    "unit": "ms",
+    "role": "value.time"
+  },
+  {
+    "source": "state.add_sens_bpass",
+    "key": "state.add_sens_bpass",
+    "type": "boolean"
+  },
+  {
+    "source": "state.alarm",
+    "key": "state.alarm",
+    "type": "boolean"
+  },
+  {
+    "source": "state.arm",
+    "key": "state.arm",
+    "type": "boolean"
+  },
+  {
+    "source": "state.arm_auth_wait",
+    "key": "state.arm_auth_wait",
+    "type": "boolean"
+  },
+  {
+    "source": "state.arm_moving_pb",
+    "key": "state.arm_moving_pb",
+    "type": "boolean"
+  },
+  {
+    "source": "state.door",
+    "key": "state.door",
+    "type": "boolean"
+  },
+  {
+    "source": "state.hbrake",
+    "key": "state.hbrake",
+    "type": "boolean"
+  },
+  {
+    "source": "state.hfree",
+    "key": "state.hfree",
+    "type": "boolean"
+  },
+  {
+    "source": "state.hijack",
+    "key": "state.hijack",
+    "type": "boolean"
+  },
+  {
+    "source": "state.hood",
+    "key": "state.hood",
+    "type": "boolean"
+  },
+  {
+    "source": "state.run",
+    "key": "state.run",
+    "type": "boolean"
+  },
+  {
+    "source": "state.neutral",
+    "key": "state.neutral",
+    "type": "boolean"
+  },
+  {
+    "source": "state.out",
+    "key": "state.out",
+    "type": "boolean"
+  },
+  {
+    "source": "state.pbrake",
+    "key": "state.pbrake",
+    "type": "boolean"
+  },
+  {
+    "source": "state.r_start",
+    "key": "state.r_start",
+    "type": "boolean"
+  },
+  {
+    "source": "state.r_start_timer",
+    "key": "state.r_start_timer",
+    "type": "number",
+    "unit": "s",
+    "role": "value.interval"
+  },
+  {
+    "source": "state.ign",
+    "key": "state.ign",
+    "type": "boolean"
+  },
+  {
+    "source": "state.shock_bpass",
+    "key": "state.shock_bpass",
+    "type": "boolean"
+  },
+  {
+    "source": "state.tilt_bpass",
+    "key": "state.tilt_bpass",
+    "type": "boolean"
+  },
+  {
+    "source": "state.trunk",
+    "key": "state.trunk",
+    "type": "boolean"
+  },
+  {
+    "source": "state.valet",
+    "key": "state.valet",
+    "type": "boolean"
+  },
+  {
+    "source": "state.webasto",
+    "key": "state.webasto",
+    "type": "boolean"
+  },
+  {
+    "source": "state.webasto_timer",
+    "key": "state.webasto_timer",
+    "type": "number",
+    "unit": "s",
+    "role": "value.interval"
+  },
+  {
+    "source": "state.motohrs",
+    "key": "state.motohrs",
+    "type": "number",
+    "unit": "min",
+    "role": "value"
+  },
+  {
+    "source": "state.ts",
+    "key": "state.ts",
+    "type": "number",
+    "scale": 1000,
+    "unit": "ms",
+    "role": "value.time"
+  },
+  {
+    "source": "alarm_state.add_h",
+    "key": "alarm_state.add_h",
+    "type": "boolean"
+  },
+  {
+    "source": "alarm_state.add_l",
+    "key": "alarm_state.add_l",
+    "type": "boolean"
+  },
+  {
+    "source": "alarm_state.door",
+    "key": "alarm_state.door",
+    "type": "boolean"
+  },
+  {
+    "source": "alarm_state.hbrake",
+    "key": "alarm_state.hbrake",
+    "type": "boolean"
+  },
+  {
+    "source": "alarm_state.hijack",
+    "key": "alarm_state.hijack",
+    "type": "boolean"
+  },
+  {
+    "source": "alarm_state.hood",
+    "key": "alarm_state.hood",
+    "type": "boolean"
+  },
+  {
+    "source": "alarm_state.ign",
+    "key": "alarm_state.ign",
+    "type": "boolean"
+  },
+  {
+    "source": "alarm_state.pbrake",
+    "key": "alarm_state.pbrake",
+    "type": "boolean"
+  },
+  {
+    "source": "alarm_state.shock_h",
+    "key": "alarm_state.shock_h",
+    "type": "boolean"
+  },
+  {
+    "source": "alarm_state.shock_l",
+    "key": "alarm_state.shock_l",
+    "type": "boolean"
+  },
+  {
+    "source": "alarm_state.tilt",
+    "key": "alarm_state.tilt",
+    "type": "boolean"
+  },
+  {
+    "source": "alarm_state.trunk",
+    "key": "alarm_state.trunk",
+    "type": "boolean"
+  },
+  {
+    "source": "alarm_state.ts",
+    "key": "alarm_state.ts",
+    "type": "number",
+    "scale": 1000,
+    "unit": "ms",
+    "role": "value.time"
+  },
+  {
+    "source": "events.type",
+    "key": "events.type",
+    "type": "number"
+  },
+  {
+    "source": "events.timestamp",
+    "key": "events.timestamp",
+    "type": "number",
+    "scale": 1000,
+    "unit": "ms",
+    "role": "value.time"
+  },
+  {
+    "source": "electric_status.battery_percents",
+    "key": "electric_status.battery_percents",
+    "type": "number",
+    "unit": "%",
+    "role": "value"
+  },
+  {
+    "source": "electric_status.battery_wt",
+    "key": "electric_status.battery_wt",
+    "type": "number"
+  },
+  {
+    "source": "electric_status.charging",
+    "key": "electric_status.charging",
+    "type": "boolean"
+  },
+  {
+    "source": "electric_status.soh_percents",
+    "key": "electric_status.soh_percents",
+    "type": "number",
+    "unit": "%",
+    "role": "value"
+  },
+  {
+    "source": "electric_status.soh_kwth",
+    "key": "electric_status.soh_kwth",
+    "type": "number"
+  },
+  {
+    "source": "electric_status.instant_power_rate",
+    "key": "electric_status.instant_power_rate",
+    "type": "number"
+  }
+]

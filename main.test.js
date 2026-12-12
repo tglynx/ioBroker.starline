@@ -26,6 +26,7 @@ describe('adapter lifecycle without a StarLine connection', () => {
                 },
             },
             'node:https': { request },
+            './lib/openapi/runtime': { OpenApiRuntime: class { async start() {} ownsState() { return false; } async stop() {} } },
         });
     });
 

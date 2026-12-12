@@ -1,0 +1,217 @@
+{
+  "source": "https://developer.starline.ru/spec/openapi.json",
+  "retrieved": "2026-12-12",
+  "sha256": "fd61027e9c2c96d6fd33f211515a2f501aefe5dbcd12354b5346fc18bd5705f4",
+  "endpoints": [
+    {
+      "method": "GET",
+      "path": "/apiV3/application/getCode",
+      "deprecated": false
+    },
+    {
+      "method": "GET",
+      "path": "/apiV3/application/getToken",
+      "deprecated": false
+    },
+    {
+      "method": "POST",
+      "path": "/apiV3/user/login",
+      "deprecated": false
+    },
+    {
+      "method": "GET",
+      "path": "/any_api_method",
+      "deprecated": false
+    },
+    {
+      "method": "POST",
+      "path": "/json/v2/auth.slid",
+      "deprecated": false
+    },
+    {
+      "method": "GET",
+      "path": "/json/device/{device_id}/ctrls_library",
+      "deprecated": false
+    },
+    {
+      "method": "POST",
+      "path": "/json/v1/device/{device_id}/set_param",
+      "deprecated": false
+    },
+    {
+      "method": "POST",
+      "path": "/json/v2/device/{device_id}/async",
+      "deprecated": false
+    },
+    {
+      "method": "GET",
+      "path": "/json/v2/device/{device_id}/async/{cmd_id}",
+      "deprecated": false
+    },
+    {
+      "method": "POST",
+      "path": "/json/v1/device/{device_id}/info",
+      "deprecated": true
+    },
+    {
+      "method": "GET",
+      "path": "/json/v1/device/{device_id}/info",
+      "deprecated": true
+    },
+    {
+      "method": "POST",
+      "path": "/json/v1/device/{device_id}/ways",
+      "deprecated": false
+    },
+    {
+      "method": "POST",
+      "path": "/json/v2/device/{device_id}/controls",
+      "deprecated": false
+    },
+    {
+      "method": "GET",
+      "path": "/json/device/{device_id}/obd_params",
+      "deprecated": false
+    },
+    {
+      "method": "GET",
+      "path": "/json/v1/device/{device_id}/position",
+      "deprecated": false
+    },
+    {
+      "method": "GET",
+      "path": "/json/v2/device/{device_id}/state",
+      "deprecated": true
+    },
+    {
+      "method": "POST",
+      "path": "/json/v2/device/{device_id}/events",
+      "deprecated": false
+    },
+    {
+      "method": "GET",
+      "path": "/json/v3/library/events/{id}",
+      "deprecated": false
+    },
+    {
+      "method": "GET",
+      "path": "/json/v3/library/events",
+      "deprecated": false
+    },
+    {
+      "method": "GET",
+      "path": "/json/device/{device_id}/obd_errors",
+      "deprecated": false
+    },
+    {
+      "method": "GET",
+      "path": "/json/v3/device/{device_id}/data",
+      "deprecated": false
+    },
+    {
+      "method": "GET",
+      "path": "/json/v2/device/{device_id}",
+      "deprecated": true
+    },
+    {
+      "method": "POST",
+      "path": "/json/v1/device/{device_id}/put_comfort_options",
+      "deprecated": false
+    },
+    {
+      "method": "GET",
+      "path": "/json/v1/device/{device_id}/supported_comfort_options",
+      "deprecated": false
+    },
+    {
+      "method": "POST",
+      "path": "/json/v1/device/{device_id}/settings/webasto",
+      "deprecated": false
+    },
+    {
+      "method": "POST",
+      "path": "/json/v2/device/{device_id}/settings/remote_start",
+      "deprecated": false
+    },
+    {
+      "method": "POST",
+      "path": "/json/v1/device/{device_id}/settings/shock_sens",
+      "deprecated": false
+    },
+    {
+      "method": "POST",
+      "path": "/json/v1/device/{device_id}/settings/monitoring",
+      "deprecated": false
+    },
+    {
+      "method": "GET",
+      "path": "/json/v4/device/{device_id}/settings",
+      "deprecated": false
+    },
+    {
+      "method": "GET",
+      "path": "/json/v1/user/{user_id}/mobile_devices",
+      "deprecated": false
+    },
+    {
+      "method": "GET",
+      "path": "/json/v1/user/{user_id}/devices",
+      "deprecated": true
+    },
+    {
+      "method": "GET",
+      "path": "/json/v2/user/{user_id}/user_info",
+      "deprecated": false
+    },
+    {
+      "method": "GET",
+      "path": "/json/v1/user/{user_id}/lbs_position",
+      "deprecated": false
+    },
+    {
+      "method": "POST",
+      "path": "/json/v1/user/{user_id}/lbs_position",
+      "deprecated": false
+    },
+    {
+      "method": "POST",
+      "path": "/json/v1/user/{user_id}/data_transfer",
+      "deprecated": false
+    },
+    {
+      "method": "GET",
+      "path": "/json/v1/user/{user_id}/data_transfer",
+      "deprecated": false
+    },
+    {
+      "method": "DELETE",
+      "path": "/json/v1/user/{user_id}/data_transfer",
+      "deprecated": false
+    },
+    {
+      "method": "POST",
+      "path": "/json/v2/device/{device_id}/driving_score",
+      "deprecated": false
+    },
+    {
+      "method": "POST",
+      "path": "/json/v2/device/{device_id}/driving_score_history",
+      "deprecated": false
+    },
+    {
+      "method": "POST",
+      "path": "/json/v1/device/{device_id}/getObdData",
+      "deprecated": false
+    },
+    {
+      "method": "GET",
+      "path": "/json/v1/user/{user_id}/deviceList",
+      "deprecated": false
+    },
+    {
+      "method": "POST",
+      "path": "/json/v1/device/{device_id}/details",
+      "deprecated": false
+    }
+  ]
+}

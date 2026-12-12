@@ -1,0 +1,265 @@
+{
+  "type": "tabs",
+  "i18n": false,
+  "items": {
+    "legacy": {
+      "type": "panel",
+      "label": {
+        "en": "Existing connection",
+        "de": "Bisherige Anbindung"
+      },
+      "items": {
+        "legacyEnabled": {
+          "type": "checkbox",
+          "label": {
+            "en": "Enable existing website connection",
+            "de": "Bisherige Webseiten-Anbindung aktivieren"
+          },
+          "xs": 12,
+          "sm": 6
+        },
+        "login": {
+          "type": "text",
+          "label": {
+            "en": "StarLine login",
+            "de": "StarLine-Benutzername"
+          },
+          "xs": 12,
+          "sm": 6
+        },
+        "password": {
+          "type": "password",
+          "label": {
+            "en": "StarLine password",
+            "de": "StarLine-Passwort"
+          },
+          "xs": 12,
+          "sm": 6
+        },
+        "interval": {
+          "type": "number",
+          "label": {
+            "en": "Existing update interval (ms)",
+            "de": "Bisheriges Abfrageintervall (ms)"
+          },
+          "xs": 12,
+          "sm": 6,
+          "min": 10000
+        },
+        "_legacyInfo": {
+          "type": "staticText",
+          "label": {
+            "en": "Existing data points and vehicle controls remain on their previous paths.",
+            "de": "Bisherige Datenpunkte und Fahrzeugbefehle bleiben unter ihren bisherigen Pfaden erhalten."
+          },
+          "xs": 12,
+          "sm": 6,
+          "doNotSave": true
+        }
+      }
+    },
+    "openApi": {
+      "type": "panel",
+      "label": {
+        "en": "Official Open API",
+        "de": "Offizielle Open API"
+      },
+      "items": {
+        "openApiEnabled": {
+          "type": "checkbox",
+          "label": {
+            "en": "Enable official Open API",
+            "de": "Offizielle Open API aktivieren"
+          },
+          "xs": 12,
+          "sm": 6
+        },
+        "_apiInfo": {
+          "type": "staticText",
+          "label": {
+            "en": "Independent credentials and read-only states under openapi.devices. Save and restart the instance before testing login.",
+            "de": "Eigene Zugangsdaten und lesende States unter openapi.devices. Vor dem Anmeldetest speichern und die Instanz neu starten."
+          },
+          "xs": 12,
+          "sm": 6,
+          "doNotSave": true
+        },
+        "openApiAppId": {
+          "type": "text",
+          "label": {
+            "en": "Own application AppID",
+            "de": "Eigene AppID"
+          },
+          "xs": 12,
+          "sm": 6
+        },
+        "openApiAppSecret": {
+          "type": "password",
+          "label": {
+            "en": "Own application secret",
+            "de": "Eigenes App-Secret"
+          },
+          "xs": 12,
+          "sm": 6,
+          "encrypted": true
+        },
+        "openApiLogin": {
+          "type": "text",
+          "label": {
+            "en": "Open API StarLine login",
+            "de": "StarLine-Benutzername für Open API"
+          },
+          "xs": 12,
+          "sm": 6
+        },
+        "openApiPassword": {
+          "type": "password",
+          "label": {
+            "en": "Open API StarLine password",
+            "de": "StarLine-Passwort für Open API"
+          },
+          "xs": 12,
+          "sm": 6,
+          "encrypted": true
+        },
+        "openApiPollInterval": {
+          "type": "number",
+          "label": {
+            "en": "Requested update interval (ms)",
+            "de": "Gewünschtes Abfrageintervall (ms)"
+          },
+          "xs": 12,
+          "sm": 6,
+          "min": 90000,
+          "max": 86400000,
+          "help": {
+            "en": "Automatically increased for the device count and local request budget.",
+            "de": "Wird für Gerätezahl und lokales Abfragebudget automatisch verlängert."
+          }
+        },
+        "openApiRequestBudget": {
+          "type": "number",
+          "label": {
+            "en": "Maximum local requests per rolling 24 hours",
+            "de": "Maximale lokale Anfragen in rollierenden 24 Stunden"
+          },
+          "xs": 12,
+          "sm": 6,
+          "min": 50,
+          "max": 900,
+          "help": {
+            "en": "The provider limit is 1000 per user across all applications. Leave room for other integrations.",
+            "de": "StarLine erlaubt 1000 pro Benutzer über alle Anwendungen. Reserve für weitere Integrationen einplanen."
+          }
+        },
+        "_openApiStatus": {
+          "type": "state",
+          "label": {
+            "en": "Open API login status",
+            "de": "Open-API-Anmeldestatus"
+          },
+          "xs": 12,
+          "sm": 6,
+          "oid": "openapi.info.authStatus",
+          "doNotSave": true
+        },
+        "_openApiMfaCode": {
+          "type": "password",
+          "label": {
+            "en": "SMS confirmation code (if requested)",
+            "de": "SMS-Bestätigungscode (falls angefordert)"
+          },
+          "xs": 12,
+          "sm": 6,
+          "doNotSave": true,
+          "default": "",
+          "maxLength": 16,
+          "validator": "!data._openApiMfaCode || /^[0-9]+$/.test(data._openApiMfaCode)"
+        },
+        "_openApiCaptchaCode": {
+          "type": "text",
+          "label": {
+            "en": "CAPTCHA answer (if requested)",
+            "de": "CAPTCHA-Antwort (falls angefordert)"
+          },
+          "xs": 12,
+          "sm": 6,
+          "doNotSave": true,
+          "default": "",
+          "maxLength": 32,
+          "validator": "!data._openApiCaptchaCode || /^[a-zA-Z0-9]+$/.test(data._openApiCaptchaCode)"
+        },
+        "_openApiCaptcha": {
+          "type": "sendTo",
+          "label": {
+            "en": "Show current CAPTCHA",
+            "de": "Aktuelles CAPTCHA anzeigen"
+          },
+          "xs": 12,
+          "sm": 6,
+          "command": "openApiCaptcha",
+          "openUrl": true,
+          "doNotSave": true
+        },
+        "_openApiAuthenticate": {
+          "type": "sendTo",
+          "label": {
+            "en": "Log in / confirm login",
+            "de": "Anmelden / Anmeldung bestätigen"
+          },
+          "xs": 12,
+          "sm": 6,
+          "command": "openApiAuthenticate",
+          "jsonData": "{\"mfaCode\":\"${data._openApiMfaCode}\",\"captchaCode\":\"${data._openApiCaptchaCode}\"}",
+          "showProcess": true,
+          "timeout": 90000,
+          "doNotSave": true,
+          "result": {
+            "CONNECTED": {
+              "en": "Connected",
+              "de": "Verbunden"
+            }
+          },
+          "error": {
+            "MFA_REQUIRED": {
+              "en": "MFA_REQUIRED",
+              "de": "MFA_REQUIRED"
+            },
+            "CAPTCHA_REQUIRED": {
+              "en": "CAPTCHA_REQUIRED",
+              "de": "CAPTCHA_REQUIRED"
+            },
+            "MISSING_CREDENTIALS": {
+              "en": "MISSING_CREDENTIALS",
+              "de": "MISSING_CREDENTIALS"
+            },
+            "USER_AUTH_FAILED": {
+              "en": "USER_AUTH_FAILED",
+              "de": "USER_AUTH_FAILED"
+            },
+            "APP_AUTH_FAILED": {
+              "en": "APP_AUTH_FAILED",
+              "de": "APP_AUTH_FAILED"
+            },
+            "AUTH_REQUIRED": {
+              "en": "AUTH_REQUIRED",
+              "de": "AUTH_REQUIRED"
+            },
+            "NETWORK_ERROR": {
+              "en": "NETWORK_ERROR",
+              "de": "NETWORK_ERROR"
+            },
+            "QUOTA_EXHAUSTED": {
+              "en": "QUOTA_EXHAUSTED",
+              "de": "QUOTA_EXHAUSTED"
+            },
+            "DISABLED": {
+              "en": "DISABLED",
+              "de": "DISABLED"
+            }
+          }
+        }
+      }
+    }
+  }
+}

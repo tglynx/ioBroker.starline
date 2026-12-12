@@ -127,13 +127,22 @@
       }
     ],
     "adminUI": {
-      "config": "materialize"
-    }
+      "config": "json"
+    },
+    "messagebox": true
   },
   "native": {
     "login": "",
     "password": "",
-    "interval": 60000
+    "interval": 60000,
+    "legacyEnabled": true,
+    "openApiEnabled": false,
+    "openApiAppId": "",
+    "openApiAppSecret": "",
+    "openApiLogin": "",
+    "openApiPassword": "",
+    "openApiPollInterval": 180000,
+    "openApiRequestBudget": 800
   },
   "objects": [],
   "instanceObjects": [
@@ -150,5 +159,14 @@
       },
       "native": {}
     }
+  ],
+  "encryptedNative": [
+    "openApiAppSecret",
+    "openApiPassword"
+  ],
+  "protectedNative": [
+    "openApiAppSecret",
+    "openApiPassword",
+    "openApiLogin"
   ]
 }
