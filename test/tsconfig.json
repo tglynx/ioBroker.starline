@@ -1,9 +1,21 @@
 {
     "extends": "../tsconfig.json",
     "compilerOptions": {
-        "noImplicitAny": false
+        "types": [
+            "node",
+            "mocha",
+            "chai",
+            "chai-as-promised",
+            "sinon-chai"
+        ]
     },
     "include": [
-        "./**/*.js"
+        "./**/*.js",
+        "../**/*.test.js"
+    ],
+    "exclude": [
+        "../node_modules",
+        "../admin",
+        "../widgets"
     ]
 }

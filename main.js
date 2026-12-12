@@ -96,7 +96,7 @@ function startAdapter(options){
             reload_data && clearTimeout(reload_data);
             reAuth_TimeOut && clearTimeout(reAuth_TimeOut);
             try {
-                debug('cleaned everything up...');
+                adapter.log.debug('cleaned everything up...');
                 callback();
             } catch (e) {
                 callback();
@@ -215,7 +215,7 @@ function auth_web(){
 
 function get_data(){
     let getdata = '';
-    let eS = new Date().getTime() / 1000;
+    let eS = String(new Date().getTime() / 1000);
     eS = eS.toString().replace(".", "");
     let options = {
         hostname: 'starline-online.ru',
@@ -539,7 +539,7 @@ function main(){
 }
 
 
-if (module.parent){
+if (require.main !== module){
     module.exports = startAdapter;
 } else {
     startAdapter();

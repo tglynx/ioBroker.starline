@@ -9,6 +9,7 @@ gulpfile.js
 
 # CI test files
 test/
+**/*.test.js
 travis/
 .travis.yml
 appveyor.yml

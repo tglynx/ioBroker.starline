@@ -1,0 +1,15 @@
+{
+    "extends": "./tsconfig.json",
+    "include": [
+        "main.js",
+        "lib/**/*.js",
+        "lib/**/*.d.ts"
+    ],
+    "exclude": [
+        "node_modules",
+        "admin",
+        "widgets",
+        "test",
+        "**/*.test.js"
+    ]
+}
