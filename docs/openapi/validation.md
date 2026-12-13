@@ -10,20 +10,46 @@ Releaseversion und Abhängigkeiten wurden für die neue Funktion nicht geändert
 
 | Prüfung | Ergebnis |
 |---|---|
-| Verhaltenstests | 58 erfolgreich, einschließlich Authentifizierung, Quota, Mapping, parallelem Routing und Shutdown |
+| Verhaltenstests | 67 erfolgreich, einschließlich Authentifizierung, Quota, Mapping, parallelem Routing, Shutdown und neun Widgettests |
 | Paketprüfungen | 50 erfolgreich |
 | TypeScript-Prüfung von Laufzeit und Tests | Erfolgreich |
-| ESLint für `lib/openapi` und `main.test.js` | Erfolgreich |
+| ESLint für das gesamte Repository | Erfolgreich, keine Fehler oder Warnungen |
 | Offizielles Admin-JSONConfig-Schema | Gültig |
 | Isolierter ioBroker-Adapterstart | Erfolgreich, 1 Integrationstest |
 | Paketvorschau | Neue Laufzeitmodule und Konfiguration enthalten; keine Unit-Testdateien oder Entwicklungs-Secrets |
 | `git diff --check` | Erfolgreich |
-| Vergleich mit installierter Legacy-Implementierung | 13 Funktionen/Deklarationen strukturell unverändert, nach Normalisierung der dokumentierten Typ-/Loggingkorrekturen; neue Lifecycle-Weichen separat getestet |
-| Gesamtlint des Repositories | Weiterhin 784 Meldungen im übernommenen Legacy-/Widget-Code; vor einem Community-PR gesondert bereinigen |
+| Strukturvergleich zur Vorbereitung `52eb4c6` | Beide vollständigen Syntaxbäume stimmen nach Normalisierung der unten beschriebenen Änderungen überein; Deklarationsbereiche zusätzlich manuell geprüft |
 
 Die Prüfungen liefen mit Node 24.24.0 in einem kurzlebigen Entwicklungscontainer.
 Der Starttest verwendet ein isoliertes Testsystem, leere Zugangsdaten und
 deaktivierte Open API. Es wurden keine Fahrzeugkommandos über die neue API gesendet.
+
+## Bereinigung von Legacy- und Widget-Code
+
+Die zuvor 784 Lintmeldungen wurden durch Formatierung, passende `const`-/`let`-
+Deklarationen, eigene Blöcke für die lokalen Variablen in `switch`-Zweigen und
+Entfernen unbenutzten Codes behoben. Die Browserdateien haben einen eigenen
+ESLint-Kontext mit den von VIS bereitgestellten Globals `vis`, `$` und
+`systemDictionary`; Lintregeln wurden dafür nicht abgeschaltet. Die unbenutzten
+Editorparameter heißen jetzt `_isCss`; Position und Anzahl der Argumente bleiben
+erhalten.
+
+Ein bestehender Gültigkeitsfehler wurde korrigiert: Der Widgethelfer `Visible`
+las `arm` außerhalb dessen Funktionsbereichs. Der aktuelle Scharfschaltzustand
+wird ihm jetzt ausdrücklich übergeben. So können Alarmanzeigen blinken und
+normale Anzeigen ohne diesen Referenzfehler erscheinen. Es wurden keine
+Befehlspfade, Datenpunktnamen, Fahrzeugparameter oder Pollingintervalle geändert.
+
+Die neun Widgettests prüfen Anzeigen und Aktualisierungen, Alarmblinken,
+Bedienbefehle einschließlich der bisherigen Webasto-Befehlsfolge, fehlende
+Container, ungewählte Bindings und beide Editorcallbacks in einer simulierten
+VIS-Umgebung. Sie ersetzen keinen visuellen Test im Browser. Der Strukturvergleich
+normalisiert Deklarationsarten, die neuen `switch`-Blöcke, unbenutzten Code,
+Parameternamen und die ausdrücklich korrigierte Übergabe von `arm`; er ist eine
+zusätzliche Reviewhilfe und kein alleiniger Nachweis gleicher Laufzeitwirkung.
+Gegen den vorherigen Widgetstand bestehen sieben der neun Tests; die beiden
+Anzeigefälle mit aktivem Sichtbarkeitshelfer scheitern dort mit
+`ReferenceError: arm is not defined`. Mit der Korrektur bestehen alle neun.
 
 ## Grenzen und nächster Schritt
 

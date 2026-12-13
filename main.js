@@ -1,92 +1,92 @@
-"use strict";
+'use strict';
 const utils = require('@iobroker/adapter-core');
 const { OpenApiRuntime } = require('./lib/openapi/runtime');
 let openApiRuntime;
-let https = require('node:https');
-let querystring = require('node:querystring');
+const https = require('node:https');
+const querystring = require('node:querystring');
 let adapter, sesId, userAgentId, header, data = '', flag_subscribe = false, reload_data, reAuth_TimeOut, timePool = 10000;
-let control_action = {
-    'valet':           {val: false, name: "Valet Mode", role: "command", type: "boolean", read: false, write: true},
-    'hijack':          {val: false, name: "Anti-Hijack Mode", role: "command", type: "boolean", read: false, write: true},
-    'update_position': {val: false, name: "Update Vehicle Position", role: "command", type: "boolean", read: false, write: true},
-    'shock_bpass':     {val: false, name: "Shock Sensor Bypass", role: "command", type: "boolean", read: false, write: true},
-    'tilt_bpass':      {val: false, name: "Tilt Sensor Bypass", role: "command", type: "boolean", read: false, write: true},
-    'webasto':         {val: false, name: "Webasto Control", role: "command", type: "boolean", read: false, write: true},
-    'ign':             {val: false, name: "Remote Start", role: "command", type: "boolean", read: false, write: true},
-    'arm':             {val: false, name: "Security System Status", role: "command", type: "boolean", read: false, write: true},
-    'poke':            {val: false, name: "Horn Signal", role: "command", type: "boolean", read: false, write: true},
-    'add_sens_bpass':  {val: false, name: "Additional Sensor Bypass", role: "command", type: "boolean", read: false, write: true},
-    'out':             {val: false, name: "Additional Channel Control", role: "command", type: "boolean", read: false, write: true},
-    'checkballance':   {val: false, name: "Check Balance", role: "button", type: "boolean", read: false, write: true},
-    'checktemp':       {val: false, name: "Check Temperature", role: "button", type: "boolean", read: false, write: true},
+const control_action = {
+    'valet':           {val: false, name: 'Valet Mode', role: 'command', type: 'boolean', read: false, write: true},
+    'hijack':          {val: false, name: 'Anti-Hijack Mode', role: 'command', type: 'boolean', read: false, write: true},
+    'update_position': {val: false, name: 'Update Vehicle Position', role: 'command', type: 'boolean', read: false, write: true},
+    'shock_bpass':     {val: false, name: 'Shock Sensor Bypass', role: 'command', type: 'boolean', read: false, write: true},
+    'tilt_bpass':      {val: false, name: 'Tilt Sensor Bypass', role: 'command', type: 'boolean', read: false, write: true},
+    'webasto':         {val: false, name: 'Webasto Control', role: 'command', type: 'boolean', read: false, write: true},
+    'ign':             {val: false, name: 'Remote Start', role: 'command', type: 'boolean', read: false, write: true},
+    'arm':             {val: false, name: 'Security System Status', role: 'command', type: 'boolean', read: false, write: true},
+    'poke':            {val: false, name: 'Horn Signal', role: 'command', type: 'boolean', read: false, write: true},
+    'add_sens_bpass':  {val: false, name: 'Additional Sensor Bypass', role: 'command', type: 'boolean', read: false, write: true},
+    'out':             {val: false, name: 'Additional Channel Control', role: 'command', type: 'boolean', read: false, write: true},
+    'checkballance':   {val: false, name: 'Check Balance', role: 'button', type: 'boolean', read: false, write: true},
+    'checktemp':       {val: false, name: 'Check Temperature', role: 'button', type: 'boolean', read: false, write: true},
 };
 
-let states = {
-    'alias':               {val: '', name: 'Device name set by user during addition or after operation', role: "state", type: "string", read: true, write: false},
-    'skey':                {val: false, name: false, role: "state", type: "string", read: true, write: false},
-    'balance':             {val: '', name: 'SIM card balance', role: "state", type: "number", read: true, write: false},
-    'battery':             {val: '', name: 'Battery voltage of security-telematics complex (volts) or beacon battery charge (percentage)', role: "state", type: "number", read: true, write: false},
-    'device_id':           {val: '', name: 'Device identifier in SLNet', role: "state", type: "number", read: true, write: false},
-    'fw_version':          {val: '', name: 'Device firmware version', role: "state", type: "string", read: true, write: false},
-    'imei':                {val: '', name: 'Device GSM module IMEI', role: "state", type: "string", read: true, write: false},
-    'mayak_temp':          {val: '', name: 'Beacon temperature', role: "state", type: "number", read: true, write: false},
-    'mon_type':            {val: '', name: 'Monitoring mode type', role: "state", type: "number", read: true, write: false},
-    'type':                {val: '', name: 'Device type', role: "state", type: "number", read: true, write: false},
-    '_controls':           {val: false, name: false, role: "state", type: "string", read: true, write: false},
-    'reg':                 {val: '', name: 'Unique device identifier', role: "state", type: "string", read: true, write: false},
-    'rpl_channel':         {val: '', name: 'Realplexor channel identifier', role: "state", type: "string", read: true, write: false},
-    'sn':                  {val: '', name: 'Device serial number', role: "state", type: "string", read: true, write: false},
-    'ts_activity':         {val: '', name: 'Last device activity time, seconds since 01.01.1970 UTC', role: "state", type: "number", read: true, write: false},
-    'shortParking':        {val: '', name: 'Short parking duration, minutes', role: "state", type: "number", read: true, write: false},
-    'longParking':         {val: '', name: 'Long parking duration, minutes', role: "state", type: "number", read: true, write: false},
-    'shared_for_me':       {val: false, name: false, role: "state", type: "boolean", read: true, write: false},
-    'showInsuranceEvents': {val: false, name: false, role: "state", type: "boolean", read: true, write: false},
-    'ctemp':               {val: '', name: 'Interior temperature', role: "state", type: "number", read: true, write: false},
-    'etemp':               {val: '', name: 'Engine temperature', role: "state", type: "number", read: true, write: false},
-    'gps_lvl':             {val: '', name: 'GPS signal level, corresponds to number of GPS satellites', role: "state", type: "number", read: true, write: false},
-    'gsm_lvl':             {val: '', name: 'GSM signal level, corresponds to number of GSM satellites', role: "state", type: "number", read: true, write: false},
-    'phone':               {val: '', name: 'Device SIM card phone number', role: "state", type: "string", read: true, write: false},
-    'status':              {val: '', name: 'Server connection status (1 - Online, 2 - Offline)', role: "state", type: "number", read: true, write: false},
+const states = {
+    'alias':               {val: '', name: 'Device name set by user during addition or after operation', role: 'state', type: 'string', read: true, write: false},
+    'skey':                {val: false, name: false, role: 'state', type: 'string', read: true, write: false},
+    'balance':             {val: '', name: 'SIM card balance', role: 'state', type: 'number', read: true, write: false},
+    'battery':             {val: '', name: 'Battery voltage of security-telematics complex (volts) or beacon battery charge (percentage)', role: 'state', type: 'number', read: true, write: false},
+    'device_id':           {val: '', name: 'Device identifier in SLNet', role: 'state', type: 'number', read: true, write: false},
+    'fw_version':          {val: '', name: 'Device firmware version', role: 'state', type: 'string', read: true, write: false},
+    'imei':                {val: '', name: 'Device GSM module IMEI', role: 'state', type: 'string', read: true, write: false},
+    'mayak_temp':          {val: '', name: 'Beacon temperature', role: 'state', type: 'number', read: true, write: false},
+    'mon_type':            {val: '', name: 'Monitoring mode type', role: 'state', type: 'number', read: true, write: false},
+    'type':                {val: '', name: 'Device type', role: 'state', type: 'number', read: true, write: false},
+    '_controls':           {val: false, name: false, role: 'state', type: 'string', read: true, write: false},
+    'reg':                 {val: '', name: 'Unique device identifier', role: 'state', type: 'string', read: true, write: false},
+    'rpl_channel':         {val: '', name: 'Realplexor channel identifier', role: 'state', type: 'string', read: true, write: false},
+    'sn':                  {val: '', name: 'Device serial number', role: 'state', type: 'string', read: true, write: false},
+    'ts_activity':         {val: '', name: 'Last device activity time, seconds since 01.01.1970 UTC', role: 'state', type: 'number', read: true, write: false},
+    'shortParking':        {val: '', name: 'Short parking duration, minutes', role: 'state', type: 'number', read: true, write: false},
+    'longParking':         {val: '', name: 'Long parking duration, minutes', role: 'state', type: 'number', read: true, write: false},
+    'shared_for_me':       {val: false, name: false, role: 'state', type: 'boolean', read: true, write: false},
+    'showInsuranceEvents': {val: false, name: false, role: 'state', type: 'boolean', read: true, write: false},
+    'ctemp':               {val: '', name: 'Interior temperature', role: 'state', type: 'number', read: true, write: false},
+    'etemp':               {val: '', name: 'Engine temperature', role: 'state', type: 'number', read: true, write: false},
+    'gps_lvl':             {val: '', name: 'GPS signal level, corresponds to number of GPS satellites', role: 'state', type: 'number', read: true, write: false},
+    'gsm_lvl':             {val: '', name: 'GSM signal level, corresponds to number of GSM satellites', role: 'state', type: 'number', read: true, write: false},
+    'phone':               {val: '', name: 'Device SIM card phone number', role: 'state', type: 'string', read: true, write: false},
+    'status':              {val: '', name: 'Server connection status (1 - Online, 2 - Offline)', role: 'state', type: 'number', read: true, write: false},
 
-    'car_state.add_sens_bpass': {val: false, name: 'Additional sensor status', role: "state", type: "boolean", read: true, write: false},
-    'car_state.alarm':          {val: false, name: 'Security-telematics complex alarm status', role: "state", type: "boolean", read: true, write: false},
-    'car_state.arm':            {val: false, name: 'Security mode status', role: "state", type: "boolean", read: true, write: false},
-    'car_state.door':           {val: false, name: 'Door status', role: "state", type: "boolean", read: true, write: false},
-    'car_state.hbrake':         {val: false, name: 'Handbrake status', role: "state", type: "boolean", read: true, write: false},
-    'car_state.hijack':         {val: false, name: 'Anti-hijack mode status', role: "state", type: "boolean", read: true, write: false},
-    'car_state.hood':           {val: false, name: 'Hood status', role: "state", type: "boolean", read: true, write: false},
-    'car_state.ign':            {val: false, name: 'Engine status', role: "state", type: "boolean", read: true, write: false},
-    'car_state.out':            {val: false, name: 'Additional channel status', role: "state", type: "boolean", read: true, write: false},
-    'car_state.pbrake':         {val: false, name: 'Brake pedal status', role: "state", type: "boolean", read: true, write: false},
-    'car_state.r_start':        {val: false, name: 'Remote start status', role: "state", type: "boolean", read: true, write: false},
-    'car_state.run':            {val: false, name: 'Ignition status', role: "state", type: "boolean", read: true, write: false},
-    'car_state.shock_bpass':    {val: false, name: 'Shock sensor status', role: "state", type: "boolean", read: true, write: false},
-    'car_state.tilt_bpass':     {val: false, name: 'Tilt sensor status', role: "state", type: "boolean", read: true, write: false},
-    'car_state.trunk':          {val: false, name: 'Trunk status', role: "state", type: "boolean", read: true, write: false},
-    'car_state.valet':          {val: false, name: 'Service mode status', role: "state", type: "boolean", read: true, write: false},
-    'car_state.webasto':        {val: false, name: 'Pre-heater status', role: "state", type: "boolean", read: true, write: false},
-    'car_alr_state.add_h':      {val: false, name: 'Additional sensor alarm level status', role: "state", type: "boolean", read: true, write: false},
-    'car_alr_state.add_l':      {val: false, name: 'Additional sensor warning level status', role: "state", type: "boolean", read: true, write: false},
-    'car_alr_state.door':       {val: false, name: 'Door zone status', role: "state", type: "boolean", read: true, write: false},
-    'car_alr_state.hbrake':     {val: false, name: 'Handbrake status', role: "state", type: "boolean", read: true, write: false},
-    'car_alr_state.hijack':     {val: false, name: 'Anti-hijack mode status', role: "state", type: "boolean", read: true, write: false},
-    'car_alr_state.hood':       {val: false, name: 'Hood zone status', role: "state", type: "boolean", read: true, write: false},
-    'car_alr_state.ign':        {val: false, name: 'Ignition status', role: "state", type: "boolean", read: true, write: false},
-    'car_alr_state.pbrake':     {val: false, name: 'Brake pedal status', role: "state", type: "boolean", read: true, write: false},
-    'car_alr_state.shock_h':    {val: false, name: 'Shock sensor alarm level status', role: "state", type: "boolean", read: true, write: false},
-    'car_alr_state.shock_l':    {val: false, name: 'Shock sensor warning level status', role: "state", type: "boolean", read: true, write: false},
-    'car_alr_state.tilt':       {val: false, name: 'Tilt sensor status', role: "state", type: "boolean", read: true, write: false},
-    'car_alr_state.trunk':      {val: false, name: 'Trunk zone status', role: "state", type: "boolean", read: true, write: false},
+    'car_state.add_sens_bpass': {val: false, name: 'Additional sensor status', role: 'state', type: 'boolean', read: true, write: false},
+    'car_state.alarm':          {val: false, name: 'Security-telematics complex alarm status', role: 'state', type: 'boolean', read: true, write: false},
+    'car_state.arm':            {val: false, name: 'Security mode status', role: 'state', type: 'boolean', read: true, write: false},
+    'car_state.door':           {val: false, name: 'Door status', role: 'state', type: 'boolean', read: true, write: false},
+    'car_state.hbrake':         {val: false, name: 'Handbrake status', role: 'state', type: 'boolean', read: true, write: false},
+    'car_state.hijack':         {val: false, name: 'Anti-hijack mode status', role: 'state', type: 'boolean', read: true, write: false},
+    'car_state.hood':           {val: false, name: 'Hood status', role: 'state', type: 'boolean', read: true, write: false},
+    'car_state.ign':            {val: false, name: 'Engine status', role: 'state', type: 'boolean', read: true, write: false},
+    'car_state.out':            {val: false, name: 'Additional channel status', role: 'state', type: 'boolean', read: true, write: false},
+    'car_state.pbrake':         {val: false, name: 'Brake pedal status', role: 'state', type: 'boolean', read: true, write: false},
+    'car_state.r_start':        {val: false, name: 'Remote start status', role: 'state', type: 'boolean', read: true, write: false},
+    'car_state.run':            {val: false, name: 'Ignition status', role: 'state', type: 'boolean', read: true, write: false},
+    'car_state.shock_bpass':    {val: false, name: 'Shock sensor status', role: 'state', type: 'boolean', read: true, write: false},
+    'car_state.tilt_bpass':     {val: false, name: 'Tilt sensor status', role: 'state', type: 'boolean', read: true, write: false},
+    'car_state.trunk':          {val: false, name: 'Trunk status', role: 'state', type: 'boolean', read: true, write: false},
+    'car_state.valet':          {val: false, name: 'Service mode status', role: 'state', type: 'boolean', read: true, write: false},
+    'car_state.webasto':        {val: false, name: 'Pre-heater status', role: 'state', type: 'boolean', read: true, write: false},
+    'car_alr_state.add_h':      {val: false, name: 'Additional sensor alarm level status', role: 'state', type: 'boolean', read: true, write: false},
+    'car_alr_state.add_l':      {val: false, name: 'Additional sensor warning level status', role: 'state', type: 'boolean', read: true, write: false},
+    'car_alr_state.door':       {val: false, name: 'Door zone status', role: 'state', type: 'boolean', read: true, write: false},
+    'car_alr_state.hbrake':     {val: false, name: 'Handbrake status', role: 'state', type: 'boolean', read: true, write: false},
+    'car_alr_state.hijack':     {val: false, name: 'Anti-hijack mode status', role: 'state', type: 'boolean', read: true, write: false},
+    'car_alr_state.hood':       {val: false, name: 'Hood zone status', role: 'state', type: 'boolean', read: true, write: false},
+    'car_alr_state.ign':        {val: false, name: 'Ignition status', role: 'state', type: 'boolean', read: true, write: false},
+    'car_alr_state.pbrake':     {val: false, name: 'Brake pedal status', role: 'state', type: 'boolean', read: true, write: false},
+    'car_alr_state.shock_h':    {val: false, name: 'Shock sensor alarm level status', role: 'state', type: 'boolean', read: true, write: false},
+    'car_alr_state.shock_l':    {val: false, name: 'Shock sensor warning level status', role: 'state', type: 'boolean', read: true, write: false},
+    'car_alr_state.tilt':       {val: false, name: 'Tilt sensor status', role: 'state', type: 'boolean', read: true, write: false},
+    'car_alr_state.trunk':      {val: false, name: 'Trunk zone status', role: 'state', type: 'boolean', read: true, write: false},
 
-    'services.control':  {val: false, name: false, role: "state", type: "string", read: true, write: true},
-    'services.settings': {val: false, name: false, role: "state", type: "string", read: true, write: true},
+    'services.control':  {val: false, name: false, role: 'state', type: 'string', read: true, write: true},
+    'services.settings': {val: false, name: false, role: 'state', type: 'string', read: true, write: true},
 
-    'position.dir':       {val: '', name: 'Direction of movement in degrees (0 - North, 180 - South)', role: "state", type: "number", read: true, write: true},
-    'position.s':         {val: '', name: 'Device speed, km/h', role: "state", type: "number", read: true, write: true},
-    'position.sat_qty':   {val: '', name: 'Number of GPS satellites received', role: "state", type: "number", read: true, write: true},
-    'position.ts':        {val: '', name: 'Coordinate fixation timestamp, seconds since 01.01.1970 UTC', role: "state", type: "number", read: true, write: true},
-    'position.longitude': {val: '', name: 'Longitude coordinates', role: "value.gps.longitude", type: "number", read: true, write: true},
-    'position.latitude':  {val: '', name: 'Latitude coordinates', role: "value.gps.longitude", type: "number", read: true, write: true},
+    'position.dir':       {val: '', name: 'Direction of movement in degrees (0 - North, 180 - South)', role: 'state', type: 'number', read: true, write: true},
+    'position.s':         {val: '', name: 'Device speed, km/h', role: 'state', type: 'number', read: true, write: true},
+    'position.sat_qty':   {val: '', name: 'Number of GPS satellites received', role: 'state', type: 'number', read: true, write: true},
+    'position.ts':        {val: '', name: 'Coordinate fixation timestamp, seconds since 01.01.1970 UTC', role: 'state', type: 'number', read: true, write: true},
+    'position.longitude': {val: '', name: 'Longitude coordinates', role: 'value.gps.longitude', type: 'number', read: true, write: true},
+    'position.latitude':  {val: '', name: 'Latitude coordinates', role: 'value.gps.longitude', type: 'number', read: true, write: true},
 };
 
 function startAdapter(options){
@@ -121,16 +121,17 @@ function startAdapter(options){
             if (adapter.config.legacyEnabled === false) { return; }
             if (id && state && !state.ack){
                 //debug(`state ${id} changed: ${state.val} (ack = ${state.ack})`);
-                let StateArray = id.split('.');
+                const StateArray = id.split('.');
                 let action = '';
                 if (StateArray[3] === 'control'){
-                    let alias = StateArray[2];
+                    const alias = StateArray[2];
                     let value_command = state.val;
                     action = StateArray[4];
                     adapter.getState(alias + '.device_id', (err, state) => {
                         if (err || !state){
+                            // Ignore unavailable device IDs; no command can be sent.
                         } else {
-                            let deviceId = parseInt(state.val);
+                            const deviceId = parseInt(state.val);
                             adapter.setState(alias + '.control.' + action, {ack: true});
                             if (action === 'ign' && value_command){
                                 value_command = 1;
@@ -146,7 +147,7 @@ function startAdapter(options){
 }
 
 function goto_web(){
-    let options = {
+    const options = {
         hostname: 'starline-online.ru',
         port:     443,
         path:     '/',
@@ -159,7 +160,7 @@ function goto_web(){
         'Accept-Language': 'ru-RU,ru;q=0.8,en-US;q=0.5,en;q=0.3',
         'Connection':      'keep-alive'
     };
-    let req = https.request(options, (res) => {
+    const req = https.request(options, (res) => {
         //res.setEncoding('utf8');
         adapter.log.debug('goto_web - response from the server statusCode: ' + res.statusCode);
         res.on('data', (chunk) => {
@@ -181,12 +182,12 @@ function goto_web(){
 }
 
 function auth_web(){
-    let post_data = {
+    const post_data = {
         'username':   adapter.config.login,
         'rememberMe': true,
         'password':   adapter.config.password
     };
-    let options = {
+    const options = {
         hostname: 'starline-online.ru',
         port:     443,
         path:     '/rest/security/login',
@@ -203,7 +204,7 @@ function auth_web(){
         'cookie':           'PHPSESSID=' + sesId + '; lang=ru;',
         'content-Length':   JSON.stringify(post_data).length
     };
-    let req = https.request(options, (res) => {
+    const req = https.request(options, (res) => {
         //res.setEncoding('utf8');
         adapter.log.debug('auth_web - response from the server statusCode: ' + res.statusCode);
         res.on('data', (chunk) => {
@@ -232,8 +233,8 @@ function auth_web(){
 function get_data(){
     let getdata = '';
     let eS = String(new Date().getTime() / 1000);
-    eS = eS.toString().replace(".", "");
-    let options = {
+    eS = eS.toString().replace('.', '');
+    const options = {
         hostname: 'starline-online.ru',
         port:     443,
         path:     '/device?tz=120&_=' + eS, //list
@@ -248,7 +249,7 @@ function get_data(){
         'Cookie':          'PHPSESSID=' + sesId + '; userAgentId=' + userAgentId + '; lang=ru;',
         'Connection':      'keep-alive'
     };
-    let req = https.request(options, (res) => {
+    const req = https.request(options, (res) => {
         //res.setEncoding('utf8');
         adapter.log.debug('get_data - response from the server statusCode: ' + res.statusCode);
 
@@ -273,7 +274,7 @@ function get_data(){
 }
 
 function getDetailedDeviceData(device_id, deviceAlias) {
-    let options = {
+    const options = {
         hostname: 'starline-online.ru',
         port:     443,
         path:     '/device/' + device_id,
@@ -290,7 +291,7 @@ function getDetailedDeviceData(device_id, deviceAlias) {
         'x-requested-with': 'XMLHttpRequest'
     };
 
-    let req = https.request(options, (res) => {
+    const req = https.request(options, (res) => {
         let detailedData = '';
         adapter.log.debug('Getting detailed data for device: ' + deviceAlias);
 
@@ -300,7 +301,7 @@ function getDetailedDeviceData(device_id, deviceAlias) {
         res.on('end', () => {
             if (res.statusCode === 200) {
                 try {
-                    let deviceData = JSON.parse(detailedData);
+                    const deviceData = JSON.parse(detailedData);
                     adapter.log.debug('Received detailed data for ' + deviceAlias + ': ' + detailedData.substring(0, 500) + '...');
                     processDetailedDeviceData(deviceData, deviceAlias);
                 } catch (e) {
@@ -337,7 +338,7 @@ function processDetailedDeviceData(deviceData, deviceAlias) {
     setObjectfun(deviceAlias + '.phone', deviceData.phone || '');
 
     // Position data
-    let positionData = deviceData.position || {};
+    const positionData = deviceData.position || {};
     setObjectfun(deviceAlias + '.position.sat_qty', positionData.sat_qty || 0);
     setObjectfun(deviceAlias + '.position.ts', positionData.ts || 0);
     setObjectfun(deviceAlias + '.position.longitude', positionData.x || 0);
@@ -346,7 +347,7 @@ function processDetailedDeviceData(deviceData, deviceAlias) {
     setObjectfun(deviceAlias + '.position.s', positionData.s || 0);
 
     // Car state - now we have the real data!
-    let carState = deviceData.car_state || {};
+    const carState = deviceData.car_state || {};
     adapter.log.debug('Processing car states for ' + deviceAlias + ': ' + JSON.stringify(carState));
 
     setObjectfun(deviceAlias + '.car_state.add_sens_bpass', carState.add_sens_bpass || false);
@@ -368,7 +369,7 @@ function processDetailedDeviceData(deviceData, deviceAlias) {
     setObjectfun(deviceAlias + '.car_state.webasto', carState.webasto || false);
 
     // Car alarm state
-    let carAlrState = deviceData.car_alr_state || {};
+    const carAlrState = deviceData.car_alr_state || {};
     setObjectfun(deviceAlias + '.car_alr_state.add_h', carAlrState.add_h || false);
     setObjectfun(deviceAlias + '.car_alr_state.add_l', carAlrState.add_l || false);
     setObjectfun(deviceAlias + '.car_alr_state.door', carAlrState.door || false);
@@ -383,7 +384,7 @@ function processDetailedDeviceData(deviceData, deviceAlias) {
     setObjectfun(deviceAlias + '.car_alr_state.trunk', carAlrState.trunk || false);
 
     // Services
-    let services = deviceData.services || {};
+    const services = deviceData.services || {};
     setObjectfun(deviceAlias + '.services.control', String(services.control || ''));
     setObjectfun(deviceAlias + '.services.settings', String(services.settings || ''));
 
@@ -392,15 +393,15 @@ function processDetailedDeviceData(deviceData, deviceAlias) {
 
 function parse_data(getdata){
     let result;
-    let device = [];
+    const device = [];
     try {
         adapter.log.debug('Attempting to parse data: ' + getdata.substring(0, 200) + '...');
         result = JSON.parse(getdata);
         if (result.result){
-            let numdevice = result.answer.devices.length;
+            const numdevice = result.answer.devices.length;
             adapter.log.debug('Processing ' + numdevice + ' devices');
             for (let t = 0; t < numdevice; t++) {
-                let deviceData = result.answer.devices[t];
+                const deviceData = result.answer.devices[t];
                 device[t] = deviceData.alias;
                 adapter.log.debug('device- ' + device[t]);
 
@@ -473,10 +474,9 @@ function getSesId(head, notoken, cb){
 }
 
 function setObjectfun(name, state, device){
-    let role = 'indicator';
     adapter.getObject(device + '.alias', (err, state) => {
         if ((err || !state) && device){
-            for (let key in control_action) {
+            for (const key in control_action) {
                 adapter.setObject(device + '.control.' + key, {
                     type:   'state',
                     common: {
@@ -497,7 +497,7 @@ function setObjectfun(name, state, device){
             }
         }
     });
-    let _name = name.split('.');
+    const _name = name.split('.');
     let name_obj = '';
     if (_name.length === 2){
         name_obj = _name[_name.length - 1];
@@ -506,7 +506,7 @@ function setObjectfun(name, state, device){
     }
 
     // Check if the state definition exists, if not use defaults
-    let stateDef = states[name_obj] || {
+    const stateDef = states[name_obj] || {
         name: name,
         type: 'string',
         role: 'state',
@@ -548,25 +548,27 @@ function send_command(device_id, action, value){
             });
             adapter.log.debug('Temperature check command - Path: ' + path + ', Data: ' + post_data);
             break;
-        case 'arm':
+        case 'arm': {
             // Arm command - just arm/disarm the security system
-            let armValue = value === true ? 1 : (value === false ? 0 : value);
+            const armValue = value === true ? 1 : (value === false ? 0 : value);
             post_data = querystring.stringify({
                 'value':    armValue,
                 'action':   action
             });
             adapter.log.debug('Arm command - Path: ' + path + ', Data: ' + post_data);
             break;
-        default:
+        }
+        default: {
             // Convert boolean values to 1/0 for API compatibility
-            let apiValue = value === true ? 1 : (value === false ? 0 : value);
+            const apiValue = value === true ? 1 : (value === false ? 0 : value);
             post_data = querystring.stringify({
                 'value':    apiValue,
                 'action':   action
             });
             adapter.log.debug('Default command - Path: ' + path + ', Action: ' + action + ', Data: ' + post_data);
+        }
     }
-    let options = {
+    const options = {
         hostname: 'starline-online.ru',
         port:     443,
         path:     path,
@@ -584,7 +586,7 @@ function send_command(device_id, action, value){
         'Cookie':           'PHPSESSID=' + sesId + '; userAgentId=' + userAgentId + '; lang=ru;',
         'Connection':       'keep-alive'
     };
-    let req = https.request(options, (res) => {
+    const req = https.request(options, (res) => {
         //res.setEncoding('utf8');
         adapter.log.debug('send_command - Response statusCode: ' + res.statusCode);
 
@@ -604,11 +606,11 @@ function send_command(device_id, action, value){
                         // Find the device alias for this device_id
                         adapter.getObject('', (err, obj) => {
                             if (!err && obj && obj.children) {
-                                for (let deviceAlias in obj.children) {
+                                for (const deviceAlias in obj.children) {
                                     if (obj.children[deviceAlias].children &&
                                         obj.children[deviceAlias].children.device_id &&
                                         obj.children[deviceAlias].children.device_id.native) {
-                                        let deviceId = obj.children[deviceAlias].children.device_id.native;
+                                        const deviceId = obj.children[deviceAlias].children.device_id.native;
                                         if (deviceId == device_id) {
                                             // Update the control state immediately
                                             adapter.setState(deviceAlias + '.control.' + action, {val: value, ack: true});
