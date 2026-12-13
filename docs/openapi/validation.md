@@ -10,12 +10,14 @@ Releaseversion und Abhängigkeiten wurden für die neue Funktion nicht geändert
 
 | Prüfung | Ergebnis |
 |---|---|
-| Verhaltenstests | 67 erfolgreich, einschließlich Authentifizierung, Quota, Mapping, parallelem Routing, Shutdown und neun Widgettests |
+| Verhaltenstests | 70 erfolgreich, einschließlich Authentifizierung, Quota, Mapping, parallelem Routing, Shutdown, Geräteinventaren und neun Widgettests |
 | Paketprüfungen | 50 erfolgreich |
 | TypeScript-Prüfung von Laufzeit und Tests | Erfolgreich |
 | ESLint für das gesamte Repository | Erfolgreich, keine Fehler oder Warnungen |
 | Offizielles Admin-JSONConfig-Schema | Gültig |
 | Isolierter ioBroker-Adapterstart | Erfolgreich, 1 Integrationstest |
+| Echter Open-API-Leseabruf | Anmeldung, Geräteerkennung und v3-Gerätedaten erfolgreich |
+| Laufender Paralleltest in ioBroker | Beide Verbindungen verbunden, automatische Folgeabrufe bestätigt, keine bisherigen States verloren |
 | Paketvorschau | Neue Laufzeitmodule und Konfiguration enthalten; keine Unit-Testdateien oder Entwicklungs-Secrets |
 | `git diff --check` | Erfolgreich |
 | Strukturvergleich zur Vorbereitung `52eb4c6` | Beide vollständigen Syntaxbäume stimmen nach Normalisierung der unten beschriebenen Änderungen überein; Deklarationsbereiche zusätzlich manuell geprüft |
@@ -51,20 +53,56 @@ Gegen den vorherigen Widgetstand bestehen sieben der neun Tests; die beiden
 Anzeigefälle mit aktivem Sichtbarkeitshelfer scheitern dort mit
 `ReferenceError: arm is not defined`. Mit der Korrektur bestehen alle neun.
 
+## Echter lesender Paralleltest am 13.12.2026
+
+Nach Entwicklerfreigabe wurde eine persönliche App eingerichtet. AppID und Secret
+wurden direkt aus dem Portal übernommen; neue App- und Benutzer-Secrets liegen
+mit der ioBroker-Verschlüsselung und `protectedNative` in der Konfiguration.
+Temporäre Klartextdateien wurden nach der Prüfung entfernt. Zugangsdaten,
+Gerätekennungen und genaue Standortwerte sind nicht Bestandteil dieses Berichts.
+
+Ein älteres Gerät fehlte in der Antwort von `deviceList`, wurde aber über den
+ebenfalls offiziellen Endpunkt `user_info` geliefert. Die Erkennung führt jetzt
+beide Inventare samt freigegebenen Geräten zusammen und entfernt doppelte IDs.
+Die Kompatibilitätskorrektur ist in Commit `a055878` enthalten und mit drei
+zusätzlichen Tests abgesichert.
+
+Das geprüfte Paket wurde mit eigenen, per Lockfile installierten Laufzeitabhängigkeiten
+in die vereinbarte ioBroker-Testinstallation übernommen. Zuvor wurden Adapterpaket
+und Konfiguration gesichert. Nur die Instanz `starline.0` wurde kurz gestoppt und
+neu gestartet; der ioBroker-Container wurde nicht neu gestartet. Beim anschließenden
+Test war der Container `healthy`.
+
+- Legacy und Open API meldeten gleichzeitig eine Verbindung und lieferten frische Daten.
+- Alle 67 zuvor vorhandenen Legacy-States waren weiterhin vorhanden.
+- Ein Gerät lieferte 64 verfügbare Werte in 81 neuen Fahrzeugdaten-States.
+- Der automatische Open-API-Folgeabruf nach drei Minuten wurde bestätigt.
+- Batteriespannung, Innentemperatur und Scharfschaltzustand stimmten im Vergleich
+  mit der bisherigen Verbindung überein; toleriert wurden 0,25 V und 1 °C wegen
+  unterschiedlicher Abrufzeitpunkte.
+- Beide Koordinatenachsen stimmten innerhalb von 0,001 Grad mit den bisherigen
+  Positionswerten überein. Das prüft die Achsenzuordnung, nicht die GPS-Messgenauigkeit.
+- Motortemperatur, einzelne Heizungs-/Ereignisfelder und Elektrofahrzeugwerte wurden
+  vom getesteten Gerät nicht geliefert und bleiben als unbekannt markiert.
+- Die ersten 18 HTTP-Anfragen der vorbereitenden Proben wurden in den laufenden
+  lokalen Budgetzähler übernommen.
+- Die Kontrolle der StarLine-Logs zeigte nach der Umschaltung keine Warnungen oder Fehler.
+- Die Admin-Oberfläche zeigte die getrennten Reiter und den Open-API-Status `CONNECTED`.
+
+Der Test hat keine Fahrzeugbefehle ausgelöst. Die bestehenden Automationen und
+Bedienbefehle wurden nicht auf neue States umgestellt. Die neue Verbindung bleibt
+in der Testinstanz lesend aktiviert; bei einer neuen Installation ist sie weiterhin
+standardmäßig aus. Der bisherige Verbindungsweg bleibt eingeschaltet. Ein gemeinsamer
+Instanzneustart betrifft beide Verbindungen.
+
 ## Grenzen und nächster Schritt
 
-Die Authentifizierung, SMS-/CAPTCHA-Oberfläche, parallelen Kontositzungen und
-Gerätedaten sind ohne freigeschaltete App noch nicht am echten Konto geprüft.
-Der neue Teil ist standardmäßig deaktiviert und bietet ausschließlich lesende
-Fahrzeugdaten. Die alte Verbindung bleibt standardmäßig eingeschaltet. Ein
-gemeinsamer Adapterneustart betrifft weiterhin beide Verbindungen.
+SMS-/CAPTCHA-Bestätigung und langfristige Sitzungserneuerung sind weiterhin nur
+mit simulierten Antworten geprüft, weil das echte Konto keine solche Challenge
+verlangte. Die gelieferten Werte können gecacht sein und bestätigen nicht jede
+in der Spezifikation beschriebene Gerätefunktion. Der Test ersetzt keinen visuellen
+Widgettest und keinen Langzeittest.
 
-Die produktive Installation wurde nicht mit diesem Branch aktualisiert und nicht
-neu gestartet. Beim abschließenden Lesecheck war der Container `healthy` und
-`starline.0.info.connection` war `true`. Die installierte `main.js` blieb unverändert
-(SHA256 `6f9de22365563f8e5b2da413ee20b21173dc17663a68c8089ae596f50677d0a6`).
-
-Nach Freigabe der Entwickler-App zuerst nur Anmeldung und Leseabruf prüfen,
-anschließend die Daten anhand des [Funktionsvergleichs](comparison.md) und des
-[State-Vergleichs](state-comparison.md) abgleichen. Schreibbefehle und die Umstellung
-vorhandener Automationen sind eigene spätere Schritte.
+Die Daten lassen sich nun anhand des [Funktionsvergleichs](comparison.md) und des
+[State-Vergleichs](state-comparison.md) einzeln prüfen. Neue Schreibbefehle und die
+Umstellung vorhandener Automationen sind eigene spätere Schritte.
