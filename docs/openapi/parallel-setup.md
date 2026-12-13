@@ -38,6 +38,12 @@ Werte haben `null` und Qualität `0x02`. `lastUpdate` bedeutet erfolgreicher
 Abruf, nicht automatisch eine neue Messung am Fahrzeug. Provider-Zeitstempel
 sind zusätzlich vorhanden. Daten außerhalb der festen Feldliste werden verworfen.
 
+Die Geräteerkennung führt die offiziellen Listen `deviceList` und `user_info`
+zusammen, einschließlich freigegebener Geräte, und entfernt doppelte Geräte-IDs.
+Bei einem realen älteren Gerät war `deviceList` leer, während `user_info` das Gerät
+lieferte und der v3-Datenabruf funktionierte. Beide Listen werden nur bei der
+Geräteerkennung abgefragt, nicht in jedem regelmäßigen Datenabruf.
+
 Der neue Teil liest ausschließlich. Er erzeugt keine schreibbaren Fahrzeugbefehle
 und übernimmt keine bisherigen Automationen. `openapi.refresh` fordert nur eine
 Aktualisierung der neuen Daten an. Falls bereits ein alter Alias `openapi`
