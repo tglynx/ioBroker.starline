@@ -8,7 +8,7 @@ erstellt und die produktive Installation wird durch diese Vorbereitung nicht ver
 Die Konfiguration hat zwei unabhängige Reiter. Beide Verbindungen laufen in
 derselben Adapterinstanz; ein Instanz-Neustart startet beide Teile neu:
 
-- **Bisherige Anbindung:** vorhandene Schlüssel `login`, `password`, `interval`;
+- **StarLine Web:** vorhandene Schlüssel `login`, `password`, `interval`;
   `legacyEnabled` ist standardmäßig true und darf während der Migration so bleiben.
 - **Offizielle Open API:** eigener Aktivierungsschalter, eigene AppID/Secret und
   eigene Benutzeranmeldung. Standardmäßig aus. Neue Secrets werden per
@@ -55,6 +55,10 @@ Standardbudget: 800, maximal konfigurierbar: 900. Das ist keine Messung des
 StarLine-Gesamtverbrauchs anderer Instanzen oder Home Assistant. Deren Nutzung
 muss bei der Reserve berücksichtigt werden. MFA, CAPTCHA und falsche Zugangsdaten
 lösen keine automatische Anmeldeschleife aus.
+
+Der [Stand zu Push und Polling](push-and-polling.md) beschreibt den noch offenen
+Realplexor-Hinweis. Ein nutzbarer Push-Aboweg ist öffentlich nicht dokumentiert;
+auch Home Assistant verwendet derzeit Cloud Polling.
 
 Prüfungen in der separaten Workdir:
 

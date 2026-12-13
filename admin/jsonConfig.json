@@ -5,15 +5,15 @@
     "legacy": {
       "type": "panel",
       "label": {
-        "en": "Existing connection",
-        "de": "Bisherige Anbindung"
+        "en": "StarLine Web",
+        "de": "StarLine Web"
       },
       "items": {
         "legacyEnabled": {
           "type": "checkbox",
           "label": {
-            "en": "Enable existing website connection",
-            "de": "Bisherige Webseiten-Anbindung aktivieren"
+            "en": "Enable StarLine Web",
+            "de": "StarLine Web aktivieren"
           },
           "xs": 12,
           "sm": 6
@@ -39,8 +39,8 @@
         "interval": {
           "type": "number",
           "label": {
-            "en": "Existing update interval (ms)",
-            "de": "Bisheriges Abfrageintervall (ms)"
+            "en": "Update interval (ms)",
+            "de": "Abfrageintervall (ms)"
           },
           "xs": 12,
           "sm": 6,
@@ -49,8 +49,8 @@
         "_legacyInfo": {
           "type": "staticText",
           "label": {
-            "en": "Existing data points and vehicle controls remain on their previous paths.",
-            "de": "Bisherige Datenpunkte und Fahrzeugbefehle bleiben unter ihren bisherigen Pfaden erhalten."
+            "en": "Your data points and vehicle controls remain available.",
+            "de": "Deine Datenpunkte und Fahrzeugbefehle bleiben erhalten."
           },
           "xs": 12,
           "sm": 6,
